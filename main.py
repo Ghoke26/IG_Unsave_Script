@@ -2,9 +2,9 @@ import os
 import time
 import selenium as sele
 from dotenv import load_dotenv
-
+from selenium.webdriver.firefox.service import Service
 gecko_driver = "drivers/geckodriver.exe"
-service = Service(executable_path=gecko_driver_)
+service = Service(executable_path=gecko_driver)
 
 
 # load_dotenv()
@@ -23,3 +23,7 @@ try :
 except Exception as e :
     print(f"error : {e} ")
     print("pastikan drivernya sudah tersimpan dengan benar")
+
+finally :
+    if "driver" in locals() :
+        driver.quit()
