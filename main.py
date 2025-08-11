@@ -25,7 +25,6 @@ try :
     driver = sele.webdriver.Firefox(service=service)
     driver.get("https://www.instagram.com")
     
-    # membuka firefox menunggu element
     username_input = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.NAME, "username"))
         )
@@ -47,16 +46,14 @@ try :
     # =======================================
 
     #Mencari tombol profile
-
     
-    # Ini adalah selector terbaik dan paling sederhana untuk kode Anda.
     profile_link_xpath = "//span[text()='Profil']"
     
-    # Tunggu tombol Profile muncul lalu klik
     profile_button = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, profile_link_xpath))
     )
     profile_button.click()
+
 
     # =============================
     # saved
@@ -80,28 +77,25 @@ try :
     
 
     # unsave postingan 
-
     post_link_xpath = "//a[contains(@href, '/p/')]"
-    
-    # 2. Selector untuk ikon bookmark di DALAM pop-up
     remove_bookmark_xpath = "//*[local-name()='svg' and (@aria-label='Remove' or @aria-label='Hapus')]"
-    
-    # 3. Selector untuk tombol 'Close' (X) di DALAM pop-up
     close_button_xpath = "//title[text()='Tutup']"
 
     unsave_count = 0
     consecutive_scroll_failures = 0
+    i = 1
     while True :
+
         try :
-            
+            current_post_xpath = f"({post_link_xpath})[{i}]"
+
             post_to_open = WebDriverWait(driver, 10).until(
                 EC.presence_of_element_located((By.XPATH, current_post_xpath))
             )
 
             driver.execute_script("arguments[0].click();", post_to_open)
 
-            #klik unsave
-
+            #unsave
             bookmark_to_unsave = WebDriverWait(driver, 10).until(
                 EC.presence_of_element_located((By.XPATH, remove_bookmark_xpath))
             )
@@ -111,17 +105,21 @@ try :
 
             #exit-up ditutup
             driver.find_element(By.TAG_NAME, 'body').send_keys(Keys.ESCAPE)
+
+
             consecutive_scroll_failures = 0
+            i += 1
             time.sleep(2)
         except Exception :
             consecutive_scroll_failures += 1
 
             if consecutive_scroll_failures > 3:
                 print("\nTidak ada postingan baru yang ditemukan setelah beberapa kali scroll. Proses selesai.")
-                break # Hentikan loop 'while True'
-            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+                break 
 
+            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
             time.sleep(5)
+
             
  
 
